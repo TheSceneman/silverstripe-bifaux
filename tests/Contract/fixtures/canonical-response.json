@@ -1,0 +1,56 @@
+{
+    "meta": {
+        "alerts": [],
+        "warnings": [],
+        "precision": 2,
+        "engine": {
+            "name": "test-main",
+            "type": "default"
+        },
+        "page": {
+            "current": 1,
+            "total_pages": 10,
+            "total_results": 100,
+            "size": 10
+        },
+        "request_id": "mock-request-1"
+    },
+    "results": [
+        {
+            "title": {
+                "raw": "Search term highlighted in title: Record 1",
+                "snippet": "<em>Search</em> <em>term</em> highlighted in title: Record 1"
+            },
+            "description": {
+                "raw": "Search term highlighted in description: Record 1",
+                "snippet": "<em>Search</em> <em>term</em> highlighted in description: Record 1"
+            },
+            "record_id": {
+                "raw": "1"
+            },
+            "record_base_class": {
+                "raw": "Page"
+            },
+            "source_class": {
+                "raw": "Page"
+            },
+            "id": {
+                "raw": "page_1"
+            }
+        }
+    ],
+    "facets": {
+        "term_ids": [
+            {
+                "type": "value",
+                "name": "Terms",
+                "data": [
+                    {
+                        "value": 1,
+                        "count": 1
+                    }
+                ]
+            }
+        ]
+    }
+}

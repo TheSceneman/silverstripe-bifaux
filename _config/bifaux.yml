@@ -1,0 +1,15 @@
+---
+Name: bifaux
+After:
+  - sapphiretest
+  - '#discoverer-adaptors'
+  - '#discoverer-bifrost-adaptors'
+---
+# Registering the test state is all that's needed: SapphireTestState is only ever exercised
+# during test runs, so this config is inert in dev/live. BifauxTestState does the Injector
+# wiring in PHP — see the class docblock for why yml can't do it.
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Dev\State\SapphireTestState:
+    properties:
+      States:
+        bifaux: '%$TheSceneman\Bifaux\Testing\BifauxTestState'

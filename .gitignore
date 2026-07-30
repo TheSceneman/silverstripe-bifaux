@@ -1,0 +1,12 @@
+/vendor/
+composer.lock
+/public/
+/silverstripe-cache/
+phpunit.xml
+phpcs.xml
+.phpunit.result.cache
+.phpunit.cache/
+.env
+.DS_Store
+.idea/
+.vscode/

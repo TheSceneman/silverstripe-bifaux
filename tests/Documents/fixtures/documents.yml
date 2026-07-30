@@ -1,0 +1,7 @@
+-
+  id: file_9
+  record_id: '9'
+  record_base_class: SilverStripe\Assets\File
+  source_class: SilverStripe\Assets\File
+  title: Fixture file
+  file_extension: pdf

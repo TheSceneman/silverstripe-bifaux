@@ -1,0 +1,48 @@
+{
+    "name": "thesceneman/silverstripe-bifaux",
+    "description": "A faux Bifröst — mock the Silverstripe Search Service (Bifröst) API for unit testing sites built on silverstripe-discoverer-bifrost",
+    "type": "silverstripe-module",
+    "license": "BSD-3-Clause",
+    "keywords": [
+        "silverstripe",
+        "search",
+        "bifrost",
+        "discoverer",
+        "forager",
+        "testing",
+        "mock"
+    ],
+    "require": {
+        "php": "^8.3",
+        "silverstripe/framework": "^6",
+        "silverstripe/silverstripe-discoverer": "^3",
+        "silverstripe/silverstripe-discoverer-bifrost": "^3.1",
+        "silverstripe/silverstripe-forager": "^2",
+        "psr/http-client": "^1",
+        "psr/http-factory": "^1",
+        "psr/http-message": "^1 || ^2",
+        "php-http/discovery": "^1.20"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11",
+        "silverstripe/recipe-cms": "^6",
+        "silverstripeltd/bespoke-standards": "^1.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "TheSceneman\\Bifaux\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TheSceneman\\Bifaux\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "phpunit",
+        "lint": "phpcs",
+        "lint-fix": "phpcbf"
+    }
+}

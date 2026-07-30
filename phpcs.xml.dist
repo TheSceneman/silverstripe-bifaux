@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<ruleset name="bifaux-coding-standards">
+    <description>Silverstripe Bespoke Coding Standard, scoped to this module.</description>
+
+    <rule ref="./vendor/silverstripeltd/bespoke-standards/ruleset.xml"/>
+
+    <rule ref="SlevomatCodingStandard.Files.TypeNameMatchesFileName">
+        <properties>
+            <property name="rootNamespaces" type="array">
+                <element key="src" value="TheSceneman\Bifaux"/>
+                <element key="tests" value="TheSceneman\Bifaux\Tests"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Tests extend framework base classes, so they can't always declare types we don't own -->
+    <rule ref="SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+    <rule ref="SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingAnyTypeHint">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+
+    <!--
+        Some inherited signatures are declared untyped upstream (Injector's Factory, the
+        framework's TestState). Narrowing a parameter type in an implementation is a PHP fatal
+        error, so these keep @param annotations instead of native types.
+    -->
+    <rule ref="SlevomatCodingStandard.TypeHints.ParameterTypeHint.UselessAnnotation">
+        <exclude-pattern>src/Client/BifauxClientFactory.php</exclude-pattern>
+        <exclude-pattern>src/Testing/BifauxTestState.php</exclude-pattern>
+    </rule>
+    <rule ref="SlevomatCodingStandard.TypeHints.ParameterTypeHint.MissingNativeTypeHint">
+        <exclude-pattern>src/Client/BifauxClientFactory.php</exclude-pattern>
+        <exclude-pattern>src/Testing/BifauxTestState.php</exclude-pattern>
+    </rule>
+
+    <!--
+        Interface and TestState contracts require methods that legitimately do nothing here:
+        Bifaux mocks the query side of search, so the indexing service is a deliberate no-op,
+        and per-test cleanup is handled by the framework un-nesting the Injector.
+    -->
+    <rule ref="SlevomatCodingStandard.Functions.DisallowEmptyFunction">
+        <exclude-pattern>src/Service/NullIndexingService.php</exclude-pattern>
+        <exclude-pattern>src/Service/NullBatchProcessor.php</exclude-pattern>
+        <exclude-pattern>src/Testing/BifauxTestState.php</exclude-pattern>
+    </rule>
+
+    <file>src</file>
+    <file>tests</file>
+</ruleset>
