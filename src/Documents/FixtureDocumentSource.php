@@ -4,14 +4,13 @@ namespace TheSceneman\Bifaux\Documents;
 
 use InvalidArgumentException;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\Dev\TestOnly;
 use Symfony\Component\Yaml\Yaml;
 
 /**
  * Explicit documents for tests that need exact values without database objects. Accepts an
  * inline array of documents, or a .json / .yml file of them.
  */
-class FixtureDocumentSource implements TestOnly
+class FixtureDocumentSource
 {
 
     use Injectable;

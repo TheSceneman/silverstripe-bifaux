@@ -2,14 +2,12 @@
 
 namespace TheSceneman\Bifaux\Response;
 
-use SilverStripe\Dev\TestOnly;
-
 /**
  * Queued simulated failures, consumed one per request by BifauxClient. Lets tests exercise
  * the vendor adaptor's failure paths: non-2xx statuses (Results(500), warning log) and
  * Bifröst-level `errors` payloads on a 200 (processor throws, adaptor swallows).
  */
-class FailureQueue implements TestOnly
+class FailureQueue
 {
 
     /**

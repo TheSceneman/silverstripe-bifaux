@@ -3,6 +3,7 @@
 namespace TheSceneman\Bifaux\Testing;
 
 use Psr\Log\LoggerInterface;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\SapphireTest;
@@ -27,6 +28,7 @@ use SilverStripe\Forager\Service\IndexConfiguration;
 use Silverstripe\Search\Client\Client;
 use TheSceneman\Bifaux\Bifaux;
 use TheSceneman\Bifaux\Client\BifauxClientFactory;
+use TheSceneman\Bifaux\Dev\BifauxDevMode;
 use TheSceneman\Bifaux\Service\NullBatchProcessor;
 use TheSceneman\Bifaux\Service\NullIndexingService;
 
@@ -61,6 +63,12 @@ class BifauxTestState implements TestState
     public function setUp(SapphireTest $test): void
     {
         $injector = Injector::inst();
+
+        // Dev mock mode is gated on `environment: dev`, which does NOT exclude test runs — a
+        // developer's machine runs its tests in the dev environment type. Left on, its seeding
+        // would reach into the developer's own database from inside a test. SapphireTest nests
+        // config per test, so this is restored on tear down like everything else here.
+        Config::modify()->set(BifauxDevMode::class, 'enabled', false);
 
         // Deterministic engine names without requiring any env file. Bifaux and the vendor
         // adaptor both derive engine names from SearchService, so they always agree.

@@ -200,6 +200,57 @@ stemming — assert on explicit sorts and filters instead.
 **Not covered:** indexing. Bifaux mocks the query side (discoverer). Forager's indexing side is
 only used as a document builder.
 
+## Prototyping in dev, before Bifröst exists
+
+Everything above is about tests. Bifaux can also answer *real browser requests* on a local dev
+site, so you can build search controllers, templates and facet UI before the Bifröst endpoint is
+stood up or credentialed.
+
+Enabling it takes two things, and both are required:
+
+1. `SS_ENVIRONMENT_TYPE=dev` — the mock can never be reached from a test or live environment
+2. `BIFAUX_MOCK_SEARCH=1` in your local `.env` — a per-developer opt-in that is never committed
+
+```dotenv
+# .env
+SS_ENVIRONMENT_TYPE="dev"
+BIFAUX_MOCK_SEARCH=1
+```
+
+Flush, and search works. No Bifröst endpoint, no API keys, no indexing run.
+
+Both gates live on the single `Only` block in `_config/dev-mock.yml`, which is also what
+registers the Injector services — so the wiring and the flag can never disagree. Ask
+`BifauxDevMode::isEnabled()` when app code (a template banner, say) wants to know whether it is
+looking at mock results.
+
+### Where the documents come from
+
+By default, from the DataObjects already in your dev database, built through Forager's own
+document pipeline — so you search your real content, minus the search engine. Failing that (an
+empty database), you get the same generated placeholders tests get.
+
+Point it at fixture files instead when you want exact, stable content:
+
+```yaml
+TheSceneman\Bifaux\Dev\BifauxDevMode:
+  fixtures:
+    main: app/fixtures/search-documents.json
+```
+
+Two things about database seeding worth knowing:
+
+- Documents come from the current versioned stage — Live on the front end. Draft-only pages will
+  not appear, which is also true of real indexing.
+- Building them is not cheap; every configured `property` getter runs. They are cached for
+  `seed_cache_ttl` seconds and cleared by `?flush=1`, so you pay for it once, not per search.
+
+### What else changes in dev mode
+
+`IndexingInterface` is bound to a no-op. Publishing, `dev/build` and the Forager tasks keep
+working instead of erroring on missing credentials, but nothing is really indexed — Bifaux mocks
+the query side only.
+
 ## Configuration reference
 
 ```yaml
@@ -211,6 +262,23 @@ TheSceneman\Bifaux\Documents\GeneratedDocumentSource:
   # Pin generated values for specific fields; a list is cycled across documents
   generated_field_values:
     locale: en_NZ
+
+TheSceneman\Bifaux\Dev\BifauxDevMode:
+  # Set by _config/dev-mock.yml when the dev + BIFAUX_MOCK_SEARCH gate passes. Set it false in
+  # a later block to hard-disable the mock without touching your .env.
+  enabled: false
+  # Seed from the dev database. False falls back to generated documents.
+  seed_from_database: true
+  # DataObjects loaded per included class — a build-cost budget, not a corpus size
+  seed_from_database_limit: 100
+  # Seconds built documents are cached for. 0 disables; ?flush=1 always clears.
+  seed_cache_ttl: 300
+  # Index field types dropped from seeded documents. Binary fields are index-only — Bifröst
+  # never returns one in a result, and a site indexing file contents would otherwise build a
+  # corpus hundreds of megabytes wide.
+  seed_exclude_field_types: ['binary']
+  # Fixture files to seed instead of the database, keyed by index suffix
+  fixtures: {}
 ```
 
 ## Test isolation

@@ -6,7 +6,6 @@ use Http\Discovery\Psr17FactoryDiscovery;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use SilverStripe\Dev\TestOnly;
 use stdClass;
 use TheSceneman\Bifaux\Bifaux;
 use TheSceneman\Bifaux\Response\ResponseBuilder;
@@ -19,7 +18,7 @@ use TheSceneman\Bifaux\Response\ResponseBuilder;
  * Routes: /{engine}/search, /{engine}/query_suggestion, /{engine}/spelling_suggestion,
  * /{engine}/click.
  */
-class BifauxClient implements ClientInterface, TestOnly
+class BifauxClient implements ClientInterface
 {
 
     private Bifaux $bifaux;

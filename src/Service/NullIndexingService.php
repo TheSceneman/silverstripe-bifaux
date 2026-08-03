@@ -2,7 +2,6 @@
 
 namespace TheSceneman\Bifaux\Service;
 
-use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forager\Interfaces\DocumentInterface;
 use SilverStripe\Forager\Interfaces\IndexingInterface;
 
@@ -11,7 +10,7 @@ use SilverStripe\Forager\Interfaces\IndexingInterface;
  * bound index service; this stub satisfies that dependency without any Bifröst management
  * credentials so Bifaux can reuse Forager's real document-building pipeline in tests.
  */
-class NullIndexingService implements IndexingInterface, TestOnly
+class NullIndexingService implements IndexingInterface
 {
 
     public function addDocument(string $indexSuffix, DocumentInterface $document): ?string

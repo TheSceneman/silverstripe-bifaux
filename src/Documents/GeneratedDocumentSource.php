@@ -4,7 +4,6 @@ namespace TheSceneman\Bifaux\Documents;
 
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\Dev\TestOnly;
 use SilverStripe\ORM\DataObject;
 use TheSceneman\Bifaux\Schema\IndexSchema;
 
@@ -13,7 +12,7 @@ use TheSceneman\Bifaux\Schema\IndexSchema;
  * seeding path. Values are placeholders; pin realistic values for specific fields (e.g. a
  * locale that must satisfy a site's filters) via the generated_field_values config map.
  */
-class GeneratedDocumentSource implements TestOnly
+class GeneratedDocumentSource
 {
 
     use Configurable;

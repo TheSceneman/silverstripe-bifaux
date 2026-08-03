@@ -4,10 +4,9 @@ namespace TheSceneman\Bifaux\Schema;
 
 use InvalidArgumentException;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forager\Service\IndexConfiguration;
 
-class IndexSchemaService implements TestOnly
+class IndexSchemaService
 {
 
     use Injectable;

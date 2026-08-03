@@ -2,13 +2,11 @@
 
 namespace TheSceneman\Bifaux\Engine;
 
-use SilverStripe\Dev\TestOnly;
-
 /**
  * The computed outcome of one mock search: projected documents for the requested page, page
  * metadata, and any computed facets. Consumed by ResponseBuilder.
  */
-class EngineResult implements TestOnly
+class EngineResult
 {
 
     private string $engineName;

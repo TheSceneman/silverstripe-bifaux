@@ -2,7 +2,6 @@
 
 namespace TheSceneman\Bifaux\Engine;
 
-use SilverStripe\Dev\TestOnly;
 use stdClass;
 
 /**
@@ -14,7 +13,7 @@ use stdClass;
  * naive case-insensitive substring containment, scored by occurrence count. Don't write tests
  * that depend on Bifröst's real ranking.
  */
-class MockSearchEngine implements TestOnly
+class MockSearchEngine
 {
 
     // openapi.json limits for /{engine_name}/search
@@ -40,6 +39,14 @@ class MockSearchEngine implements TestOnly
     public function hasDocuments(string $engineName): bool
     {
         return (bool) ($this->documents[$engineName] ?? []);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getDocuments(string $engineName): array
+    {
+        return $this->documents[$engineName] ?? [];
     }
 
     public function reset(): void

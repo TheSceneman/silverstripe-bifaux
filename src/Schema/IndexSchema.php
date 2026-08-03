@@ -2,7 +2,6 @@
 
 namespace TheSceneman\Bifaux\Schema;
 
-use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forager\Schema\Field;
 use SilverStripe\Forager\Service\IndexData;
 
@@ -11,7 +10,7 @@ use SilverStripe\Forager\Service\IndexData;
  * so Bifaux resolves classes/fields with exactly the same semantics as real indexing (parent
  * class config walking, field options, implicit fields).
  */
-class IndexSchema implements TestOnly
+class IndexSchema
 {
 
     private IndexData $indexData;

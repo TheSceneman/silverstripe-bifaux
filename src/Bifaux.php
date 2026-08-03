@@ -4,9 +4,9 @@ namespace TheSceneman\Bifaux;
 
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\Dev\TestOnly;
 use SilverStripe\Discoverer\Service\SearchService;
 use stdClass;
+use TheSceneman\Bifaux\Dev\BifauxDevMode;
 use TheSceneman\Bifaux\Documents\DataObjectDocumentSource;
 use TheSceneman\Bifaux\Documents\FixtureDocumentSource;
 use TheSceneman\Bifaux\Documents\GeneratedDocumentSource;
@@ -22,8 +22,11 @@ use TheSceneman\Bifaux\Testing\CollectingLogger;
  *
  * Seeding methods take the INDEX SUFFIX from your yml config (e.g. 'main'), not the
  * environmentized engine name.
+ *
+ * Primarily a testing tool, but not TestOnly: BifauxDevMode can also put it in front of a dev
+ * browser session, for prototyping against a Bifröst that does not exist yet.
  */
-class Bifaux implements TestOnly
+class Bifaux
 {
 
     use Configurable;
@@ -230,15 +233,21 @@ class Bifaux implements TestOnly
             return;
         }
 
-        $count = (int) static::config()->get('default_documents_per_class');
-
-        if ($count < 1) {
-            return;
-        }
-
         $index = $this->resolveIndexSuffix($engineName);
 
         if ($index === null) {
+            return;
+        }
+
+        // In dev mock mode, prefer the project's own content (database or fixture files) over
+        // placeholders. No-ops — and falls through to generation below — outside dev mode.
+        if (BifauxDevMode::create()->seed($this, $index)) {
+            return;
+        }
+
+        $count = (int) static::config()->get('default_documents_per_class');
+
+        if ($count < 1) {
             return;
         }
 

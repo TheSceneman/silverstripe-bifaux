@@ -3,7 +3,6 @@
 namespace TheSceneman\Bifaux\Response;
 
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\Dev\TestOnly;
 use stdClass;
 use TheSceneman\Bifaux\Engine\EngineResult;
 
@@ -12,7 +11,7 @@ use TheSceneman\Bifaux\Engine\EngineResult;
  * required by discoverer-bifrost's SearchResultsProcessor::validateResponse() is always
  * present: meta.request_id, meta.engine.name, and the full meta.page block.
  */
-class ResponseBuilder implements TestOnly
+class ResponseBuilder
 {
 
     use Injectable;
