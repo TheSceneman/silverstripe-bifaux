@@ -1,0 +1,8 @@
+[
+    {
+        "id": "fixture_1",
+        "record_id": "1",
+        "record_base_class": "TheSceneman\\Bifaux\\Tests\\Support\\TestRecord",
+        "title": "Fixture pie recipe"
+    }
+]

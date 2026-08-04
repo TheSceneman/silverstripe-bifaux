@@ -1,0 +1,54 @@
+---
+Name: bifaux-dev-mock
+After:
+  - '#discoverer-adaptors'
+  - '#discoverer-bifrost-adaptors'
+  - '#discoverer-bifrost-factory'
+  - '#forager-bifrost'
+Only:
+  # Two gates, both required. `environment: dev` means the mock can never be reached from a
+  # test or live environment however the env var is set; `envvarset` means it is opt-in per
+  # developer, via a line in .env that is never committed.
+  environment: dev
+  envvarset: 'BIFAUX_MOCK_SEARCH'
+---
+TheSceneman\Bifaux\Dev\BifauxDevMode:
+  enabled: true
+
+SilverStripe\Core\Injector\Injector:
+  # The one binding that actually mocks anything: every real discoverer-bifrost class still
+  # runs, only the network hop is replaced. See BifauxClientFactory.
+  Silverstripe\Search\Client\Client.searchClient:
+    factory: TheSceneman\Bifaux\Client\BifauxClientFactory
+
+  # These mirror discoverer-bifrost's own _config/adaptors.yml. They have to be repeated
+  # because the vendor block is gated behind `envvarset: BIFROST_QUERY_API_KEY`, which is
+  # exactly the credential you do not have yet — without them you would get discoverer's base
+  # adaptors, which throw BadMethodCallException on any search.
+  SilverStripe\Discoverer\Service\Interfaces\SearchAdaptor:
+    class: SilverStripe\DiscovererBifrost\Service\Adaptors\SearchAdaptor
+  SilverStripe\Discoverer\Service\Interfaces\QuerySuggestionAdaptor:
+    class: SilverStripe\DiscovererBifrost\Service\Adaptors\QuerySuggestionAdaptor
+  SilverStripe\Discoverer\Service\Interfaces\SpellingSuggestionAdaptor:
+    class: SilverStripe\DiscovererBifrost\Service\Adaptors\SpellingSuggestionAdaptor
+  SilverStripe\Discoverer\Service\Interfaces\ProcessAnalyticsAdaptor:
+    class: SilverStripe\DiscovererBifrost\Service\Adaptors\ProcessAnalyticsAdaptor
+  SilverStripe\Discoverer\Query\Filter\CriteriaAdaptor:
+    class: SilverStripe\DiscovererBifrost\Query\Filter\CriteriaAdaptor
+  SilverStripe\Discoverer\Query\Filter\CriterionAdaptor:
+    class: SilverStripe\DiscovererBifrost\Query\Filter\CriterionAdaptor
+  SilverStripe\Discoverer\Query\Facet\FacetAdaptor:
+    class: SilverStripe\DiscovererBifrost\Query\Facet\FacetAdaptor
+
+  # Forager's indexing side is likewise gated behind a Bifröst credential. Binding the no-op
+  # keeps publishing (and dev/build, and the forager tasks) working, and lets Bifaux reuse
+  # Forager's real document builder to seed from your dev database.
+  SilverStripe\Forager\Interfaces\IndexingInterface:
+    class: TheSceneman\Bifaux\Service\NullIndexingService
+
+  # Building a whole site's documents through Forager's pipeline takes seconds, and every
+  # search request would otherwise pay for it. See BifauxDevMode::seed_cache_ttl.
+  Psr\SimpleCache\CacheInterface.bifauxDevMode:
+    factory: SilverStripe\Core\Cache\CacheFactory
+    constructor:
+      namespace: 'bifauxDevMode'
