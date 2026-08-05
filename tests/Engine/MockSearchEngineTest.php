@@ -120,6 +120,117 @@ class MockSearchEngineTest extends SapphireTest
         $this->assertSame(0, $result->getPage()['total_results']);
     }
 
+    /**
+     * A nested Criteria arrives as a clause of {all, any, none} rather than {field: value} — this is what
+     * CriteriaAdaptor::prepareCriteria() emits for any Criteria holding other Criteria, so a consumer scoping a
+     * listing to a source class and then adding a second filter group lands here
+     */
+    public function testNestedGroupInAllIsRecursed(): void
+    {
+        $request = $this->request([
+            'filters' => [
+                'all' => [
+                    ['all' => [['locale' => 'en_NZ']], 'any' => [], 'none' => []],
+                    ['num' => ['from' => 2]],
+                ],
+            ],
+        ]);
+
+        $result = $this->engine->search('test-main', $request);
+
+        // en_NZ AND num >= 2 — docs 2 and 3 (3 is array-valued locale, which intersects)
+        $this->assertSame(2, $result->getPage()['total_results']);
+    }
+
+    /**
+     * The nested group carries its own conjunction, so an OR group must not collapse to an AND
+     */
+    public function testNestedAnyGroupIsAnOrWithinAnAnd(): void
+    {
+        $request = $this->request([
+            'filters' => [
+                'all' => [
+                    ['all' => [], 'any' => [['num' => 1], ['num' => 4]], 'none' => []],
+                    ['locale' => 'en_NZ'],
+                ],
+            ],
+        ]);
+
+        $result = $this->engine->search('test-main', $request);
+
+        // (num 1 OR num 4) AND en_NZ — doc 1 only; doc 4 is fr_FR
+        $this->assertSame(1, $result->getPage()['total_results']);
+        $this->assertSame([1], $this->column($result->getDocuments(), 'num'));
+    }
+
+    public function testNestedGroupNoneExcludesWithinAGroup(): void
+    {
+        $request = $this->request([
+            'filters' => [
+                'all' => [
+                    ['all' => [], 'any' => [], 'none' => [['locale' => 'fr_FR']]],
+                ],
+            ],
+        ]);
+
+        $result = $this->engine->search('test-main', $request);
+
+        $this->assertSame(3, $result->getPage()['total_results']);
+    }
+
+    public function testNestedGroupsRecurseMoreThanOneLevelDeep(): void
+    {
+        $request = $this->request([
+            'filters' => [
+                'all' => [
+                    [
+                        'all' => [
+                            ['all' => [['locale' => 'fr_FR']], 'any' => [], 'none' => []],
+                            ['num' => ['from' => 5]],
+                        ],
+                        'any' => [],
+                        'none' => [],
+                    ],
+                ],
+            ],
+        ]);
+
+        $result = $this->engine->search('test-main', $request);
+
+        $this->assertSame(1, $result->getPage()['total_results']);
+        $this->assertSame([5], $this->column($result->getDocuments(), 'num'));
+    }
+
+    /**
+     * An empty group constrains nothing rather than rejecting everything — Criteria emits all three keys always, so
+     * the unused ones arrive empty on every nested clause
+     */
+    public function testAnEmptyNestedGroupMatchesEverything(): void
+    {
+        $request = $this->request([
+            'filters' => ['all' => [['all' => [], 'any' => [], 'none' => []]]],
+        ]);
+
+        $result = $this->engine->search('test-main', $request);
+
+        $this->assertSame(5, $result->getPage()['total_results']);
+    }
+
+    /**
+     * all/any/none are reserved words in the filter format at every level, so a nested group is recognised by its
+     * keys. A criterion whose value is a list must still read as IN, not as a malformed group.
+     */
+    public function testACriterionWithAListValueIsNotMistakenForAGroup(): void
+    {
+        $request = $this->request([
+            'filters' => ['all' => [['locale' => ['en_NZ', 'mi_NZ']]]],
+        ]);
+
+        $result = $this->engine->search('test-main', $request);
+
+        $this->assertSame(3, $result->getPage()['total_results']);
+    }
+
     public function testExplicitSortAscending(): void
     {
         $request = $this->request([

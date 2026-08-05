@@ -20,6 +20,9 @@ class MockSearchEngine
     private const int MAX_PAGE_SIZE = 1000;
     private const int MAX_CURRENT_PAGE = 100;
 
+    // Reserved clause keys denoting a nested criteria group rather than a {field: value} criterion
+    private const array GROUP_KEYS = ['all', 'any', 'none'];
+
     /**
      * @var array<string, array<int, array<string, mixed>>> documents keyed by engine name
      */
@@ -218,9 +221,17 @@ class MockSearchEngine
     /**
      * One prepared criterion: a single-key object of {field: value}, where value is a scalar
      * (equality), an array (IN), or a {from, to} object (range: from inclusive, to exclusive).
+     *
+     * A nested Criteria arrives here instead as a group of {all, any, none} — that is what
+     * CriteriaAdaptor::prepareCriteria() emits for a Criteria holding other Criteria — so a group
+     * recurses rather than being read as a field name.
      */
     private function matchesClause(array $document, stdClass $clause): bool
     {
+        if ($this->isGroup($clause)) {
+            return $this->matchesFilters($document, $clause);
+        }
+
         foreach ((array) $clause as $fieldName => $expected) {
             $actual = $document[$fieldName] ?? null;
 
@@ -234,6 +245,18 @@ class MockSearchEngine
         }
 
         return true;
+    }
+
+    /**
+     * all/any/none are reserved at every level of the filter format, so a clause built only from
+     * those keys is a nested group. A document field of one of those names is consequently not
+     * filterable — a limitation of the format itself, not of this mock.
+     */
+    private function isGroup(stdClass $clause): bool
+    {
+        $keys = array_keys((array) $clause);
+
+        return $keys !== [] && !array_diff($keys, self::GROUP_KEYS);
     }
 
     private function matchesValue(mixed $actual, mixed $expected): bool
