@@ -1,7 +1,7 @@
 {
     "name": "thesceneman/silverstripe-bifaux",
     "description": "A faux Bifröst — mock the Silverstripe Search Service (Bifröst) API for unit testing sites built on silverstripe-discoverer-bifrost",
-    "type": "silverstripe-module",
+    "type": "silverstripe-vendormodule",
     "license": "BSD-3-Clause",
     "keywords": [
         "silverstripe",
